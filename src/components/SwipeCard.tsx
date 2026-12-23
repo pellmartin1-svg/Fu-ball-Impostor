@@ -17,6 +17,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { colors, font } from '../theme';
+import { fitFont } from '../useScale';
 
 interface Props {
   width: number;
@@ -127,7 +128,8 @@ export function SwipeCard({ width, height, playerName, isImpostor, footballerNam
       </View>
 
       {/* Abdeckung */}
-      <GestureDetector gesture={pan}>
+      {/* touchAction: im Browser soll das Ziehen die Karte bewegen, nicht die Seite scrollen */}
+      <GestureDetector gesture={pan} touchAction="none">
         <Animated.View style={[StyleSheet.absoluteFill, coverStyle]}>
           <Cover playerName={playerName} fs={fs} />
         </Animated.View>
@@ -158,7 +160,7 @@ function Cover({ playerName, fs }: { playerName: string; fs: Fs }) {
 
       <View style={styles.coverTop}>
         <Text style={[styles.coverLabel, { fontSize: fs(14) }]}>Gib das Handy an</Text>
-        <Text style={[styles.coverName, { fontSize: fs(40) }]} numberOfLines={1} adjustsFontSizeToFit>
+        <Text style={[styles.coverName, { fontSize: fs(fitFont(playerName, 40, 440)) }]} numberOfLines={1} adjustsFontSizeToFit>
           {playerName}
         </Text>
       </View>
@@ -184,7 +186,7 @@ function CrewFace({ name, fs }: { name: string; fs: Fs }) {
     <View style={styles.face}>
       <LinearGradient colors={['rgba(255,209,102,0.22)', 'rgba(255,209,102,0.04)']} style={[StyleSheet.absoluteFill, styles.faceBg]} />
       <Text style={[styles.crewLabel, { fontSize: fs(13) }]}>Dein Spieler</Text>
-      <Text style={[styles.crewName, { fontSize: fs(44) }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+      <Text style={[styles.crewName, { fontSize: fs(fitFont(name, 44, 420, 'word')) }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
         {name}
       </Text>
       <Text style={[styles.crewFoot, { fontSize: fs(13) }]}>Finde den Impostor!</Text>
@@ -216,12 +218,12 @@ function ImpostorFace({
     <Animated.View style={[styles.face, styles.impFace, border]}>
       <LinearGradient colors={['rgba(255,59,79,0.35)', 'rgba(138,15,31,0.15)']} style={[StyleSheet.absoluteFill, styles.faceBg]} />
       <Text style={{ fontSize: fs(30) }}>🕵️</Text>
-      <Text style={[styles.impTitle, { fontSize: fs(50) }]} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={[styles.impTitle, { fontSize: fs(40) }]} numberOfLines={1} adjustsFontSizeToFit>
         IMPOSTOR
       </Text>
       <Animated.View style={[styles.hintBox, hintStyle]}>
         <Text style={styles.hintLabel}>Hinweis</Text>
-        <Text style={[styles.hintText, { fontSize: fs(22) }]} numberOfLines={2} adjustsFontSizeToFit>
+        <Text style={[styles.hintText, { fontSize: fs(fitFont(hint, 22, 400)) }]} numberOfLines={2} adjustsFontSizeToFit>
           {hint}
         </Text>
       </Animated.View>
@@ -273,7 +275,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 50,
     ...font.black,
-    letterSpacing: 3,
+    letterSpacing: 2,
     marginTop: 4,
     textShadowColor: colors.red,
     textShadowRadius: 20,

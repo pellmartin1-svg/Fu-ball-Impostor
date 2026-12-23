@@ -38,7 +38,9 @@
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "validate-players": "tsx scripts/validate-players.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "build:web": "node scripts/build-web.mjs",
+    "preview:web": "npx serve dist"
   },
   "private": true
 }

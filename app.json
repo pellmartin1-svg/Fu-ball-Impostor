@@ -21,7 +21,12 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Fußball Impostor",
+      "shortName": "Impostor",
+      "themeColor": "#07130d",
+      "backgroundColor": "#07130d"
     },
     "plugins": [
       "expo-router",

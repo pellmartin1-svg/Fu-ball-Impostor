@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Redirect, useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -20,10 +20,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Background } from '../components/Background';
 import { PrimaryButton } from '../components/Buttons';
 import { Confetti } from '../components/Confetti';
+import { confirmAction } from '../confirm';
 import { useGame } from '../game/GameContext';
 import { LEVELS } from '../game/types';
 import { colors, font } from '../theme';
-import { useScale } from '../useScale';
+import { fitFont, useScale } from '../useScale';
 
 type Phase = 'discuss' | 'rolling' | 'done';
 
@@ -49,7 +50,7 @@ export default function RevealScreen() {
     const steps = 18;
     let at = 0;
     for (let s = 0; s < steps; s++) {
-      at += 60 + s * s * 1.6;
+      at += 55 + s * s * 0.9;
       // Reihum durch alle Namen, der letzte Schritt landet auf dem Impostor.
       const name = s === steps - 1 ? impostors.join(' & ') : names[s % names.length];
       timers.current.push(
@@ -68,10 +69,13 @@ export default function RevealScreen() {
   };
 
   const confirmReveal = () =>
-    Alert.alert('Abgestimmt?', 'Erst auflösen, wenn ihr euch auf einen Verdächtigen geeinigt habt.', [
-      { text: 'Noch nicht', style: 'cancel' },
-      { text: 'Auflösen', style: 'destructive', onPress: roll },
-    ]);
+    confirmAction({
+      title: 'Abgestimmt?',
+      message: 'Erst auflösen, wenn ihr euch auf einen Verdächtigen geeinigt habt.',
+      cancelText: 'Noch nicht',
+      confirmText: 'Auflösen',
+      onConfirm: roll,
+    });
 
   const again = async () => {
     await startRound();
@@ -95,7 +99,7 @@ export default function RevealScreen() {
               </Animated.Text>
               <Animated.View entering={FadeInDown.delay(250)} style={styles.starterBox}>
                 <Text style={styles.starterLabel}>Es beginnt</Text>
-                <Text style={[styles.starter, { fontSize: s(30) }]} numberOfLines={1} adjustsFontSizeToFit>
+                <Text style={[styles.starter, { fontSize: s(fitFont(starter, 30, 420)) }]} numberOfLines={1} adjustsFontSizeToFit>
                   {starter}
                 </Text>
               </Animated.View>
@@ -121,7 +125,7 @@ export default function RevealScreen() {
             <View style={[styles.center, { paddingTop: s(120) }]}>
               <Text style={styles.drum}>Der Impostor ist …</Text>
               <Spotlight>
-                <Text key={rollName} style={[styles.rollName, { fontSize: s(44) }]} numberOfLines={2} adjustsFontSizeToFit>
+                <Text key={rollName} style={[styles.rollName, { fontSize: s(fitFont(rollName, 44, 520)) }]} numberOfLines={2} adjustsFontSizeToFit>
                   {rollName}
                 </Text>
               </Spotlight>
@@ -132,12 +136,12 @@ export default function RevealScreen() {
             <View style={[styles.center, { paddingTop: s(compact ? 10 : 40) }]}>
               <Text style={styles.drum}>{impostors.length > 1 ? 'Die Impostoren sind' : 'Der Impostor ist'}</Text>
               <Spotlight>
-                <ImpostorName name={impostors.join(' & ')} size={s(52)} />
+                <ImpostorName name={impostors.join(' & ')} size={s(fitFont(impostors.join(' & '), 52, 560))} />
               </Spotlight>
 
               <Animated.View entering={FadeInUp.delay(700).springify()} style={styles.solution}>
                 <Text style={styles.solutionLabel}>Der Fußballer war</Text>
-                <Text style={[styles.solutionName, { fontSize: s(34) }]} numberOfLines={2} adjustsFontSizeToFit>
+                <Text style={[styles.solutionName, { fontSize: s(fitFont(round.footballer.name, 34, 480, 'word')) }]} numberOfLines={2} adjustsFontSizeToFit>
                   {round.footballer.name}
                 </Text>
                 <Text style={styles.solutionHint}>Hinweis für den Impostor: „{round.hint}“</Text>
@@ -201,7 +205,7 @@ function Spotlight({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     s.value = withRepeat(withTiming(1.08, { duration: 900, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [s]);
-  const glow = useAnimatedStyle(() => ({ transform: [{ scale: s.value }], opacity: 0.25 + (s.value - 0.9) * 2 }));
+  const glow = useAnimatedStyle(() => ({ transform: [{ scale: s.value }], opacity: 0.12 + (s.value - 0.9) * 1.1 }));
   return (
     <View style={styles.spotWrap}>
       <Animated.View style={[styles.spot, glow]} />
@@ -263,9 +267,9 @@ const styles = StyleSheet.create({
   spotWrap: { marginVertical: 26, alignItems: 'center', justifyContent: 'center', minHeight: 160, alignSelf: 'stretch' },
   spot: {
     position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 130,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
     backgroundColor: colors.red,
     shadowColor: colors.red,
     shadowRadius: 60,

@@ -24,6 +24,16 @@ npx expo start
 
 Dann den QR-Code mit **Expo Go** scannen (iOS: Kamera-App, Android: Expo-Go-App). Handy und Rechner müssen im selben WLAN sein. Klappt das nicht, hilft `npx expo start --tunnel`.
 
+## Web-App (offline, ohne Computer)
+
+Die App läuft auch als installierbare Web-App: **https://pellmartin1-svg.github.io/Fu-ball-Impostor/**
+
+1. Den Link auf dem iPhone in **Safari** öffnen
+2. Auf „Teilen“ tippen, dann **„Zum Home-Bildschirm“**
+3. Die App über das neue Icon starten. Nach dem ersten Öffnen läuft sie auch ohne Internet.
+
+Bei jedem Push auf `main` baut GitHub Actions die Web-App neu und veröffentlicht sie (`.github/workflows/deploy-web.yml`). Lokal bauen: `npm run build:web` (Ergebnis in `dist/`).
+
 ## Spielerdatenbank
 
 - Rohdaten: `src/data/raw/*.json`, ein Eintrag pro Zeile:

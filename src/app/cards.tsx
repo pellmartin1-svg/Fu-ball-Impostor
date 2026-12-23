@@ -1,12 +1,13 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeIn, Keyframe, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Background } from '../components/Background';
 import { IconButton, PrimaryButton } from '../components/Buttons';
 import { SwipeCard } from '../components/SwipeCard';
+import { confirmAction } from '../confirm';
 import { useGame } from '../game/GameContext';
 import { colors, font } from '../theme';
 
@@ -56,10 +57,13 @@ export default function CardsScreen() {
   };
 
   const abort = () =>
-    Alert.alert('Runde abbrechen?', 'Die aktuelle Runde geht verloren.', [
-      { text: 'Weiterspielen', style: 'cancel' },
-      { text: 'Abbrechen', style: 'destructive', onPress: () => router.dismissTo('/') },
-    ]);
+    confirmAction({
+      title: 'Runde abbrechen?',
+      message: 'Die aktuelle Runde geht verloren.',
+      cancelText: 'Weiterspielen',
+      confirmText: 'Abbrechen',
+      onConfirm: () => router.dismissTo('/'),
+    });
 
   const remaining = total - index - 1;
 
@@ -125,18 +129,20 @@ export default function CardsScreen() {
 
 function Ghost({ w, h, depth }: { w: number; h: number; depth: 1 | 2 }) {
   return (
-    <Animated.View
-      entering={FadeIn}
-      style={[
-        styles.ghost,
-        {
-          width: w,
-          height: h,
-          transform: [{ translateY: depth * 22 }, { scale: 1 - depth * 0.04 }],
-          opacity: depth === 1 ? 0.6 : 0.3,
-        },
-      ]}
-    />
+    // Einblend-Animation außen, Deckkraft innen – sonst überschreibt die Animation die Opacity.
+    <Animated.View entering={FadeIn} style={styles.ghostWrap}>
+      <View
+        style={[
+          styles.ghost,
+          {
+            width: w,
+            height: h,
+            transform: [{ translateY: depth * 22 }, { scale: 1 - depth * 0.04 }],
+            opacity: depth === 1 ? 0.6 : 0.3,
+          },
+        ]}
+      />
+    </Animated.View>
   );
 }
 
@@ -148,8 +154,8 @@ const styles = StyleSheet.create({
   counter: { color: colors.textDim, width: 44, textAlign: 'right', ...font.bold },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   cardSlot: { position: 'absolute' },
+  ghostWrap: { position: 'absolute' },
   ghost: {
-    position: 'absolute',
     borderRadius: 30,
     backgroundColor: '#123322',
     borderWidth: 1,

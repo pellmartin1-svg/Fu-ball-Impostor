@@ -15,3 +15,14 @@ export function useScale() {
   const s = (n: number) => Math.round(n * scale);
   return { scale, s, width, height, compact: height < 700 };
 }
+
+/**
+ * Schriftgröße, bei der ein Text in die verfügbare Breite passt – unabhängig von
+ * `adjustsFontSizeToFit` (das es im Browser nicht gibt).
+ * `budget` ≈ verfügbare Breite in pt geteilt durch die mittlere Zeichenbreite (≈ 0.6 em).
+ * mode 'line': der ganze Text muss in eine Zeile, 'word': das längste Wort muss passen.
+ */
+export function fitFont(text: string, max: number, budget: number, mode: 'line' | 'word' = 'line') {
+  const len = mode === 'word' ? Math.max(...text.split(/\s+/).map((w) => w.length)) : text.length;
+  return Math.min(max, Math.floor(budget / Math.max(len, 1)));
+}
