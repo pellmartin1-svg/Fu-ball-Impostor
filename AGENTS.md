@@ -1,5 +1,12 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Project: Fußball Impostor
+
+- Pass-the-phone party game (German UI). Screens: `src/app/index.tsx` (setup), `cards.tsx` (swipe-to-reveal cards), `reveal.tsx` (discussion + reveal).
+- Player database: edit only `src/data/raw/*.json`, then run `npm run validate-players`, which regenerates `src/data/players.json` (never edit that by hand). Hints must not uniquely identify the player and must not contain parts of the name.
+- Tests use Node's built-in runner via tsx (`npm test`), not Jest.
+- Gesture handler is v3 (hook API: `usePanGesture`), Reanimated 4 (`scheduleOnRN` from `react-native-worklets`, use `.set()` in event handlers).
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
