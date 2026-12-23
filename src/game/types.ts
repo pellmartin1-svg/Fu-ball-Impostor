@@ -27,7 +27,7 @@ export const LEVELS: Record<
 > = {
   easy: {
     label: 'Leicht',
-    subtitle: 'Nur Weltstars, klare Hinweise',
+    subtitle: 'Nur Weltstars',
     emoji: '⚽',
     hintIndex: 0,
     tierWeights: { 1: 1, 2: 0, 3: 0 },
@@ -41,7 +41,7 @@ export const LEVELS: Record<
   },
   hard: {
     label: 'Hoch',
-    subtitle: 'Ball Knowledge only – abstrakte Hinweise',
+    subtitle: 'Nische & abstrakt',
     emoji: '🧠',
     hintIndex: 2,
     tierWeights: { 1: 0.1, 2: 0.4, 3: 0.5 },

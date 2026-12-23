@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { LEVELS, Level } from '../game/types';
 import { colors, font } from '../theme';
+import { useScale } from '../useScale';
 import { PressableScale } from './Buttons';
 
 const ACCENT: Record<Level, string> = { easy: colors.neon, medium: colors.gold, hard: colors.red };
@@ -11,6 +12,7 @@ const ACCENT: Record<Level, string> = { easy: colors.neon, medium: colors.gold, 
 export function LevelTile({ level, selected, onPress }: { level: Level; selected: boolean; onPress: () => void }) {
   const cfg = LEVELS[level];
   const accent = ACCENT[level];
+  const { s } = useScale();
   const sel = useSharedValue(selected ? 1 : 0);
 
   useEffect(() => {
@@ -26,14 +28,18 @@ export function LevelTile({ level, selected, onPress }: { level: Level; selected
   }));
 
   return (
-    <PressableScale onPress={onPress} style={styles.wrap}>
-      <View style={[styles.tile, { borderColor: selected ? accent : colors.cardEdge }]}>
+    // Der äußere Pressable bekommt flex: 1, damit alle drei Kacheln gleich breit sind
+    // und sich die Bildschirmbreite teilen – egal wie lang der Text ist.
+    <PressableScale onPress={onPress} containerStyle={styles.wrap} style={styles.fill}>
+      <View style={[styles.tile, { borderColor: selected ? accent : colors.cardEdge, minHeight: s(124) }]}>
         <Animated.View style={[StyleSheet.absoluteFill, glow]}>
           <LinearGradient colors={[accent + '40', 'transparent']} style={StyleSheet.absoluteFill} />
         </Animated.View>
-        <Animated.Text style={[styles.emoji, emoji]}>{cfg.emoji}</Animated.Text>
-        <Text style={[styles.label, selected && { color: accent }]}>{cfg.label}</Text>
-        <Text style={styles.sub} numberOfLines={3}>
+        <Animated.Text style={[{ fontSize: s(28), marginBottom: s(6) }, emoji]}>{cfg.emoji}</Animated.Text>
+        <Text style={[styles.label, { fontSize: s(18) }, selected && { color: accent }]} numberOfLines={1} adjustsFontSizeToFit>
+          {cfg.label}
+        </Text>
+        <Text style={[styles.sub, { fontSize: s(11) }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
           {cfg.subtitle}
         </Text>
       </View>
@@ -42,18 +48,19 @@ export function LevelTile({ level, selected, onPress }: { level: Level; selected
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1 },
+  wrap: { flex: 1, minWidth: 0 },
+  fill: { flex: 1 },
   tile: {
+    flex: 1,
     borderRadius: 20,
     borderWidth: 2,
-    paddingVertical: 16,
-    paddingHorizontal: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.25)',
     overflow: 'hidden',
-    minHeight: 140,
   },
-  emoji: { fontSize: 30, marginBottom: 6 },
-  label: { color: colors.text, fontSize: 18, ...font.black },
-  sub: { color: colors.textDim, fontSize: 11, textAlign: 'center', marginTop: 4 },
+  label: { color: colors.text, ...font.black },
+  sub: { color: colors.textDim, textAlign: 'center', marginTop: 4 },
 });

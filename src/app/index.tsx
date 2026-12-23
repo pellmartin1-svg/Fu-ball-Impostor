@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -30,8 +31,23 @@ import { LevelTile } from '../components/LevelTile';
 import { useGame } from '../game/GameContext';
 import { Level, MAX_PLAYERS, MIN_PLAYERS } from '../game/types';
 import { colors, font } from '../theme';
+import { useScale } from '../useScale';
 
 const LEVEL_ORDER: Level[] = ['easy', 'medium', 'hard'];
+
+/** true, solange die Bildschirmtastatur offen ist. */
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return visible;
+}
 
 export default function SetupScreen() {
   const router = useRouter();
@@ -39,6 +55,7 @@ export default function SetupScreen() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const keyboardOpen = useKeyboardVisible();
 
   const { names, level, twoImpostors } = settings;
   const canStart = names.length >= MIN_PLAYERS;
@@ -75,8 +92,14 @@ export default function SetupScreen() {
     <View style={{ flex: 1 }}>
       <Background />
       <SafeAreaView style={{ flex: 1 }}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {/* iOS: ScrollView passt sich selbst an die Tastatur an; Android: Layout wird verkleinert. */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'android' ? 'height' : undefined}>
+          <ScrollView
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            automaticallyAdjustKeyboardInsets
+          >
             <Title />
 
             <Animated.Text entering={FadeInDown.delay(150)} style={styles.section}>
@@ -140,14 +163,17 @@ export default function SetupScreen() {
             )}
           </ScrollView>
 
-          <View style={styles.footer}>
-            <PrimaryButton
-              title={canStart ? 'Spiel starten' : `Noch ${MIN_PLAYERS - names.length} Spieler`}
-              onPress={start}
-              disabled={!canStart}
-            />
-            <Text style={styles.db}>{footballerCount} Fußballer in der Datenbank</Text>
-          </View>
+          {/* Während getippt wird, würde der Button das Eingabefeld verdecken – dann ausblenden. */}
+          {!keyboardOpen && (
+            <Animated.View entering={FadeInDown.duration(200)} style={styles.footer}>
+              <PrimaryButton
+                title={canStart ? 'Spiel starten' : `Noch ${MIN_PLAYERS - names.length} Spieler`}
+                onPress={start}
+                disabled={!canStart}
+              />
+              <Text style={styles.db}>{footballerCount} Fußballer in der Datenbank</Text>
+            </Animated.View>
+          )}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
@@ -155,6 +181,7 @@ export default function SetupScreen() {
 }
 
 function Title() {
+  const { s, compact } = useScale();
   const bob = useSharedValue(0);
   useEffect(() => {
     bob.value = withRepeat(
@@ -168,11 +195,13 @@ function Title() {
   const ball = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }, { rotate: `${bob.value * 6}deg` }] }));
 
   return (
-    <Animated.View entering={FadeInDown.springify()} style={styles.titleWrap}>
-      <Animated.Text style={[styles.ball, ball]}>⚽</Animated.Text>
-      <Text style={styles.titleTop}>FUSSBALL</Text>
-      <Text style={styles.title}>IMPOSTOR</Text>
-      <Text style={styles.tagline}>Wer kennt den Spieler nicht?</Text>
+    <Animated.View entering={FadeInDown.springify()} style={[styles.titleWrap, compact && { marginBottom: 6 }]}>
+      {!compact && <Animated.Text style={[{ fontSize: s(44), marginBottom: 4 }, ball]}>⚽</Animated.Text>}
+      <Text style={[styles.titleTop, { fontSize: s(16), letterSpacing: s(8) }]}>FUSSBALL</Text>
+      <Text style={[styles.title, { fontSize: s(48) }]} numberOfLines={1} adjustsFontSizeToFit>
+        IMPOSTOR
+      </Text>
+      <Text style={[styles.tagline, { fontSize: s(14) }]}>Wer kennt den Spieler nicht?</Text>
     </Animated.View>
   );
 }

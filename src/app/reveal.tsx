@@ -23,6 +23,7 @@ import { Confetti } from '../components/Confetti';
 import { useGame } from '../game/GameContext';
 import { LEVELS } from '../game/types';
 import { colors, font } from '../theme';
+import { useScale } from '../useScale';
 
 type Phase = 'discuss' | 'rolling' | 'done';
 
@@ -30,6 +31,7 @@ export default function RevealScreen() {
   useKeepAwake();
   const router = useRouter();
   const { round, startRound } = useGame();
+  const { s, compact } = useScale();
   const [phase, setPhase] = useState<Phase>('discuss');
   const [rollName, setRollName] = useState('');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -85,15 +87,17 @@ export default function RevealScreen() {
         <ScrollView contentContainerStyle={styles.scroll}>
           {phase === 'discuss' && (
             <View style={styles.center}>
-              <Animated.Text entering={ZoomIn.springify().damping(10)} style={{ fontSize: 64 }}>
+              <Animated.Text entering={ZoomIn.springify().damping(10)} style={{ fontSize: s(compact ? 44 : 64) }}>
                 🎙️
               </Animated.Text>
-              <Animated.Text entering={FadeInDown.delay(150)} style={styles.h1}>
+              <Animated.Text entering={FadeInDown.delay(150)} style={[styles.h1, { fontSize: s(40) }]}>
                 Diskussion
               </Animated.Text>
               <Animated.View entering={FadeInDown.delay(250)} style={styles.starterBox}>
                 <Text style={styles.starterLabel}>Es beginnt</Text>
-                <Text style={styles.starter}>{starter}</Text>
+                <Text style={[styles.starter, { fontSize: s(30) }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {starter}
+                </Text>
               </Animated.View>
               <Animated.View entering={FadeInDown.delay(350)} style={styles.rules}>
                 <Rule n="1" text="Reihum nennt jeder einen Begriff zum Fußballer – nicht zu offensichtlich!" />
@@ -109,15 +113,15 @@ export default function RevealScreen() {
                   {impostors.length > 1 ? ' · 2 Impostoren' : ''}
                 </Text>
               </Animated.View>
-              <Stopwatch />
+              <Stopwatch size={s(44)} />
             </View>
           )}
 
           {phase === 'rolling' && (
-            <View style={[styles.center, { paddingTop: 120 }]}>
+            <View style={[styles.center, { paddingTop: s(120) }]}>
               <Text style={styles.drum}>Der Impostor ist …</Text>
               <Spotlight>
-                <Text key={rollName} style={styles.rollName}>
+                <Text key={rollName} style={[styles.rollName, { fontSize: s(44) }]} numberOfLines={2} adjustsFontSizeToFit>
                   {rollName}
                 </Text>
               </Spotlight>
@@ -125,15 +129,17 @@ export default function RevealScreen() {
           )}
 
           {phase === 'done' && (
-            <View style={[styles.center, { paddingTop: 40 }]}>
+            <View style={[styles.center, { paddingTop: s(compact ? 10 : 40) }]}>
               <Text style={styles.drum}>{impostors.length > 1 ? 'Die Impostoren sind' : 'Der Impostor ist'}</Text>
               <Spotlight>
-                <ImpostorName name={impostors.join(' & ')} />
+                <ImpostorName name={impostors.join(' & ')} size={s(52)} />
               </Spotlight>
 
               <Animated.View entering={FadeInUp.delay(700).springify()} style={styles.solution}>
                 <Text style={styles.solutionLabel}>Der Fußballer war</Text>
-                <Text style={styles.solutionName}>{round.footballer.name}</Text>
+                <Text style={[styles.solutionName, { fontSize: s(34) }]} numberOfLines={2} adjustsFontSizeToFit>
+                  {round.footballer.name}
+                </Text>
                 <Text style={styles.solutionHint}>Hinweis für den Impostor: „{round.hint}“</Text>
               </Animated.View>
               <Animated.Text entering={FadeIn.delay(1200)} style={styles.guess}>
@@ -167,7 +173,7 @@ function Rule({ n, text }: { n: string; text: string }) {
   );
 }
 
-function Stopwatch() {
+function Stopwatch({ size }: { size: number }) {
   const [running, setRunning] = useState(false);
   const [sec, setSec] = useState(0);
   useEffect(() => {
@@ -179,7 +185,7 @@ function Stopwatch() {
   const ss = String(sec % 60).padStart(2, '0');
   return (
     <Animated.View entering={FadeIn.delay(550)} style={styles.watch}>
-      <Text style={styles.watchTime}>
+      <Text style={[styles.watchTime, { fontSize: size }]}>
         {mm}:{ss}
       </Text>
       <Text style={styles.watchBtn} onPress={() => setRunning((r) => !r)}>
@@ -204,7 +210,7 @@ function Spotlight({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ImpostorName({ name }: { name: string }) {
+function ImpostorName({ name, size }: { name: string; size: number }) {
   const shake = useSharedValue(0);
   const scale = useSharedValue(2.4);
   useEffect(() => {
@@ -213,7 +219,7 @@ function ImpostorName({ name }: { name: string }) {
   }, [scale, shake]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }, { translateX: shake.value }] }));
   return (
-    <Animated.Text style={[styles.impName, style]} numberOfLines={2} adjustsFontSizeToFit>
+    <Animated.Text style={[styles.impName, { fontSize: size }, style]} numberOfLines={2} adjustsFontSizeToFit>
       {name}
     </Animated.Text>
   );

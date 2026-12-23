@@ -19,12 +19,16 @@ export function PressableScale({
   onPress,
   disabled,
   style,
+  containerStyle,
   children,
   haptic = true,
 }: {
   onPress?: () => void;
   disabled?: boolean;
+  /** Aussehen des (federnden) Inhalts. */
   style?: StyleProp<ViewStyle>;
+  /** Layout im Eltern-Container, z. B. flex: 1 in einer Reihe. */
+  containerStyle?: StyleProp<ViewStyle>;
   children: ReactNode;
   haptic?: boolean;
 }) {
@@ -32,6 +36,7 @@ export function PressableScale({
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
     <Pressable
+      style={containerStyle}
       disabled={disabled}
       onPressIn={() => s.set(withSpring(0.94, { damping: 15, stiffness: 400 }))}
       onPressOut={() => s.set(withSpring(1, { damping: 10, stiffness: 300 }))}

@@ -34,6 +34,9 @@ interface Props {
  * darunter das Geheimnis frei. Beim Loslassen federt sie zurück.
  */
 export function SwipeCard({ width, height, playerName, isImpostor, footballerName, hint, coImpostor, onRevealed }: Props) {
+  // Schriftgrößen an die Kartenbreite koppeln (Referenz 340 pt).
+  const k = Math.min(Math.max(width / 340, 0.72), 1.15);
+  const fs = (n: number) => Math.round(n * k);
   const lift = useSharedValue(0); // <= 0, Abdeckung nach oben
   const revealed = useSharedValue(0);
   const shake = useSharedValue(0);
@@ -112,9 +115,9 @@ export function SwipeCard({ width, height, playerName, isImpostor, footballerNam
       <View style={[StyleSheet.absoluteFill, styles.secretBg]}>
         <Animated.View style={[styles.secret, secretStyle]}>
           {isImpostor ? (
-            <ImpostorFace hint={hint} hintStyle={hintStyle} coImpostor={coImpostor} />
+            <ImpostorFace hint={hint} hintStyle={hintStyle} coImpostor={coImpostor} fs={fs} />
           ) : (
-            <CrewFace name={footballerName} />
+            <CrewFace name={footballerName} fs={fs} />
           )}
         </Animated.View>
         <Animated.View
@@ -126,14 +129,16 @@ export function SwipeCard({ width, height, playerName, isImpostor, footballerNam
       {/* Abdeckung */}
       <GestureDetector gesture={pan}>
         <Animated.View style={[StyleSheet.absoluteFill, coverStyle]}>
-          <Cover playerName={playerName} />
+          <Cover playerName={playerName} fs={fs} />
         </Animated.View>
       </GestureDetector>
     </View>
   );
 }
 
-function Cover({ playerName }: { playerName: string }) {
+type Fs = (n: number) => number;
+
+function Cover({ playerName, fs }: { playerName: string; fs: Fs }) {
   const chev = useSharedValue(0);
   useEffect(() => {
     chev.value = withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }), -1, true);
@@ -152,14 +157,14 @@ function Cover({ playerName }: { playerName: string }) {
       <View style={styles.coverBoxBottom} />
 
       <View style={styles.coverTop}>
-        <Text style={styles.coverLabel}>Gib das Handy an</Text>
-        <Text style={styles.coverName} numberOfLines={1} adjustsFontSizeToFit>
+        <Text style={[styles.coverLabel, { fontSize: fs(14) }]}>Gib das Handy an</Text>
+        <Text style={[styles.coverName, { fontSize: fs(40) }]} numberOfLines={1} adjustsFontSizeToFit>
           {playerName}
         </Text>
       </View>
 
       <View style={styles.coverMid}>
-        <Text style={{ fontSize: 56 }}>🃏</Text>
+        <Text style={{ fontSize: fs(56) }}>🃏</Text>
       </View>
 
       <View style={styles.coverBottom}>
@@ -167,22 +172,22 @@ function Cover({ playerName }: { playerName: string }) {
           <Text style={styles.chev}>︿</Text>
           <Text style={[styles.chev, { marginTop: -18, opacity: 0.6 }]}>︿</Text>
         </Animated.View>
-        <Text style={styles.coverHint}>Hochziehen zum Aufdecken</Text>
+        <Text style={[styles.coverHint, { fontSize: fs(15) }]}>Hochziehen zum Aufdecken</Text>
         <View style={styles.grip} />
       </View>
     </LinearGradient>
   );
 }
 
-function CrewFace({ name }: { name: string }) {
+function CrewFace({ name, fs }: { name: string; fs: Fs }) {
   return (
     <View style={styles.face}>
       <LinearGradient colors={['rgba(255,209,102,0.22)', 'rgba(255,209,102,0.04)']} style={[StyleSheet.absoluteFill, styles.faceBg]} />
-      <Text style={styles.crewLabel}>Dein Spieler</Text>
-      <Text style={styles.crewName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+      <Text style={[styles.crewLabel, { fontSize: fs(13) }]}>Dein Spieler</Text>
+      <Text style={[styles.crewName, { fontSize: fs(44) }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
         {name}
       </Text>
-      <Text style={styles.crewFoot}>Finde den Impostor!</Text>
+      <Text style={[styles.crewFoot, { fontSize: fs(13) }]}>Finde den Impostor!</Text>
     </View>
   );
 }
@@ -191,10 +196,12 @@ function ImpostorFace({
   hint,
   hintStyle,
   coImpostor,
+  fs,
 }: {
   hint: string;
   hintStyle: ReturnType<typeof useAnimatedStyle>;
   coImpostor?: string | null;
+  fs: Fs;
 }) {
   const pulse = useSharedValue(0);
   useEffect(() => {
@@ -208,13 +215,15 @@ function ImpostorFace({
   return (
     <Animated.View style={[styles.face, styles.impFace, border]}>
       <LinearGradient colors={['rgba(255,59,79,0.35)', 'rgba(138,15,31,0.15)']} style={[StyleSheet.absoluteFill, styles.faceBg]} />
-      <Text style={{ fontSize: 30 }}>🕵️</Text>
-      <Text style={styles.impTitle} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={{ fontSize: fs(30) }}>🕵️</Text>
+      <Text style={[styles.impTitle, { fontSize: fs(50) }]} numberOfLines={1} adjustsFontSizeToFit>
         IMPOSTOR
       </Text>
       <Animated.View style={[styles.hintBox, hintStyle]}>
         <Text style={styles.hintLabel}>Hinweis</Text>
-        <Text style={styles.hintText}>{hint}</Text>
+        <Text style={[styles.hintText, { fontSize: fs(22) }]} numberOfLines={2} adjustsFontSizeToFit>
+          {hint}
+        </Text>
       </Animated.View>
       {coImpostor ? <Text style={styles.co}>Mit-Impostor: {coImpostor}</Text> : null}
     </Animated.View>
